@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Herramientas de Estudio</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Arial, sans-serif;
+      background: #000; color: #fff; display: flex; justify-content: center;
+      align-items: center; height: 100vh; margin: 0; overflow: hidden;
+    }
+    #btn-menu {
+      position: fixed; top: 15px; left: 15px; z-index: 1001;
+      background: #2c2c2e; color: #fff; border: none; border-radius: 10px;
+      width: 42px; height: 42px; font-size: 22px; cursor: pointer;
+    }
+    #sidebar {
+      position: fixed; top: 0; left: -260px; width: 250px; height: 100%;
+      background: #1c1c1e; z-index: 1000; padding: 75px 20px 20px;
+      transition: left 0.3s ease; box-shadow: 4px 0 15px rgba(0,0,0,0.6);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    #sidebar.abierto { left: 0; }
+    .menu-item {
+      background: #2c2c2e; color: #fff; border: none; padding: 14px 16px;
+      border-radius: 12px; text-align: left; font-size: 16px; cursor: pointer;
+    }
+    .menu-item:hover { background: #ff9f0a; color: #000; font-weight: 600; }
+    .iphone-calc { width: 320px; padding: 20px; background: #000; }
+    #pantalla {
+      width: 100%; height: 90px; font-size: 64px; font-weight: 300;
+      text-align: right; margin-bottom: 15px; padding: 0 10px; border: none;
+      background: transparent; color: #fff; outline: none;
+    }
+    .botones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .botones button {
+      height: 64px; width: 64px; border-radius: 50%; border: none;
+      font-size: 28px; cursor: pointer; display: flex; justify-content: center; align-items: center;
+    }
+    .botones button:active { filter: brightness(140%); }
+    .num { background: #333; color: #fff; }
+    .func { background: #a5a5a5; color: #000; font-weight: 500; }
+    .op { background: #ff9f0a; color: #fff; font-size: 32px; }
+    .cero { grid-column: span 2; width: 140px; border-radius: 35px; justify-content: flex-start; padding-left: 26px; }
+    .panel {
+      display: none; width: 360px; background: #1c1c1e; padding: 25px;
+      border-radius: 20px; text-align: center; max-height: 90vh; overflow-y: auto;
+    }
+    .panel h3 { margin-top: 0; font-weight: 500; }
+    .panel input, .panel select {
+      width: 100%; padding: 12px; margin-bottom: 12px; border: none; border-radius: 12px;
+      background: #2c2c2e; color: #fff; font-size: 16px; outline: none; user-select: text;
+    }
+    .btn-panel {
+      width: 100%; height: 44px; border-radius: 12px; background: #ff9f0a;
+      color: #fff; border: none; font-size: 15px; font-weight: 600; margin-bottom: 10px; cursor: pointer;
+    }
+    .btn-sec { background: #3a3a3c; font-size: 14px; height: 38px; font-weight: 400; }
+    .libro-contenedor { perspective: 1000px; margin-top: 10px; }
+    .libro-pagina {
+      background: #fdf6e3; color: #2b2b2b; padding: 20px; border-radius: 6px 16px 16px 6px;
+      border-left: 10px solid #8b5a2b; min-height: 150px; text-align: left;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5); transition: transform 0.5s ease, opacity 0.3s ease;
+      transform-origin: left center; user-select: text;
+    }
+    .libro-girando { transform: rotateY(-25deg); opacity: 0.4; }
+    #sec-dibujo { width: 90%; max-width: 600px; }
+    canvas { background: #fff; border-radius: 12px; cursor: crosshair; width: 100%; height: 300px; touch-action: none; }
+    .herramientas-dibujo { display: flex; gap: 10px; margin-top: 10px; align-items: center; justify-content: center; }
+
+    /* Navegador Estilo Firefox Integrado (Sin Popups) */
+    #sec-navegador {
+      display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: #1c1b22; z-index: 900; flex-direction: column;
+    }
+    .ff-tabs-bar {
+      display: flex; align-items: center; background: #1c1b22; padding: 8px 10px 0 65px;
+      gap: 4px; overflow-x: auto; border-bottom: 1px solid #2b2a33;
+    }
+    .ff-tab {
+      background: #2b2a33; color: #fbfbfe; padding: 8px 14px; border-radius: 8px 8px 0 0;
+      font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer;
+      max-width: 180px; white-space: nowrap;
+    }
+    .ff-tab.active { background: #42414d; font-weight: 600; }
+    .ff-tab-title { overflow: hidden; text-overflow: ellipsis; }
+    .ff-close-tab { background: none; border: none; color: #cfcfd8; cursor: pointer; font-size: 14px; padding: 0 2px; }
+    .ff-new-tab {
+      background: none; border: none; color: #fbfbfe; font-size: 20px; cursor: pointer; padding: 4px 10px;
+    }
+    .ff-toolbar {
+      display: flex; align-items: center; gap: 8px; background: #2b2a33; padding: 8px 12px;
+      border-bottom: 1px solid #1c1b22;
+    }
+    .ff-nav-btn {
+      background: none; border: none; color: #fbfbfe; font-size: 16px; cursor: pointer;
+      padding: 6px 8px; border-radius: 6px;
+    }
+    .ff-nav-btn:hover { background: #42414d; }
+    .ff-url-box {
+      flex: 1; display: flex; align-items: center; background: #1c1b22; border-radius: 8px;
+      padding: 4px 12px; border: 1px solid #52525e;
+    }
+    .ff-url-box input {
+      width: 100%; background: transparent; border: none; color: #fbfbfe; font-size: 14px;
+      outline: none; user-select: text;
+    }
+    .ff-bookmarks {
+      display: flex; gap: 8px; background: #2b2a33; padding: 6px 12px; overflow-x: auto;
+      border-bottom: 1px solid #1c1b22; font-size: 12px;
+    }
+    .ff-bm {
+      background: #42414d; color: #fbfbfe; border: none; padding: 4px 10px; border-radius: 6px;
+      cursor: pointer; white-space: nowrap;
+    }
+    .ff-bm:hover { background: #ff9f0a; color: #000; }
+    .ff-viewport { flex: 1; position: relative; background: #121216; overflow: hidden; }
+    .ff-frame { width: 100%; height: 100%; border: none; display: none; background: #fff; }
+    .ff-frame.active { display: block; }
+    .ff-home {
+      display: none; width: 100%; height: 100%; overflow-y: auto; padding: 25px;
+      background: #1c1b22; color: #fbfbfe;
+    }
+    .ff-home.active { display: block; }
+    .games-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px; margin-top: 15px;
+    }
+    .game-card {
+      background: #2b2a33; padding: 16px 12px; border-radius: 12px; text-align: center;
+      font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid #42414d;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .game-card:hover { background: #ff9f0a; color: #000; transform: translateY(-2px); font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <button id="btn-menu" onclick="toggleMenu()">☰</button>
+  <div id="sidebar">
+    <button class="menu-item" onclick="abrirSeccion('calculadora')">🧮 Calculadora</button>
+    <button class="menu-item" onclick="abrirClassroom()">🎓 Google Classroom</button>
+    <button class="menu-item" onclick="abrirSeccion('diccionario')">📖 Diccionario</button>
+    <button class="menu-item" onclick="abrirSeccion('dibujo')">🎨 Pizarra de Dibujo</button>
+    <button class="menu-item" id="menu-privado" style="display:none; background:#ff9f0a; color:#000; font-weight:600;" onclick="abrirSeccion('navegador')">🦊 Navegador Firefox</button>
+  </div>
+
+  <!-- 1. Calculadora -->
+  <div class="iphone-calc" id="sec-calculadora">
+    <input type="text" id="pantalla" value="0" readonly>
+    <div class="botones">
+      <button class="func" onclick="limpiar()">AC</button>
+      <button class="func" onclick="cambiarSigno()">+/-</button>
+      <button class="func" onclick="porcentaje()">%</button>
+      <button class="op" onclick="agregar('/')">÷</button>
+      <button class="num" onclick="agregar('7')">7</button>
+      <button class="num" onclick="agregar('8')">8</button>
+      <button class="num" onclick="agregar('9')">9</button>
+      <button class="op" onclick="agregar('*')">×</button>
+      <button class="num" onclick="agregar('4')">4</button>
+      <button class="num" onclick="agregar('5')">5</button>
+      <button class="num" onclick="agregar('6')">6</button>
+      <button class="op" onclick="agregar('-')">−</button>
+      <button class="num" onclick="agregar('1')">1</button>
+      <button class="num" onclick="agregar('2')">2</button>
+      <button class="num" onclick="agregar('3')">3</button>
+      <button class="op" onclick="agregar('+')">+</button>
+      <button class="num cero" onclick="agregar('0')">0</button>
+      <button class="num" onclick="agregar('.')">,</button>
+      <button class="op" onclick="calcular()">=</button>
+    </div>
+  </div>
+
+  <!-- 2. Diccionario -->
+  <div class="panel" id="sec-diccionario">
+    <h3>📖 Diccionario</h3>
+    <select id="idioma-dic">
+      <option value="es">Castellano</option>
+      <option value="ca">Català</option>
+      <option value="en">English</option>
+    </select>
+    <input type="text" id="palabra-input" placeholder="Escribe una palabra...">
+    <button class="btn-panel" onclick="buscarPalabra()">Buscar en el libro</button>
+    <div class="libro-contenedor">
+      <div class="libro-pagina" id="libro-pagina">
+        <strong id="dic-titulo">Libro abierto</strong>
+        <p id="dic-texto" style="font-size: 14px; line-height: 1.4;">Escribe una palabra arriba y pulsa buscar.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Pizarra -->
+  <div class="panel" id="sec-dibujo">
+    <h3>🎨 Pizarra</h3>
+    <canvas id="pizarra"></canvas>
+    <div class="herramientas-dibujo">
+      <input type="color" id="color-pincel" value="#000000" style="width: 50px; height: 40px; padding: 2px; margin: 0;">
+      <input type="range" id="grosor-pincel" min="1" max="20" value="4" style="width: 100px; margin: 0;">
+      <button class="btn-panel btn-sec" style="width: auto; padding: 0 15px; margin: 0;" onclick="borrarPizarra()">Limpiar</button>
+    </div>
+  </div>
+
+  <!-- 4. Cuenta -->
+  <div class="panel" id="sec-cuenta">
+    <h3 id="titulo-auth">Acceso Privado</h3>
+    <input type="text" id="usuario-input" placeholder="Nombre de usuario">
+    <input type="password" id="clave-input" placeholder="Contraseña">
+    <button class="btn-panel" onclick="gestionarCuenta()" id="btn-auth">Entrar</button>
+    <button class="btn-panel btn-sec" onclick="alternarModo()" id="btn-cambiar-modo">¿No tienes cuenta? Créala aquí</button>
+  </div>
+
+  <!-- 5. Navegador Estilo Firefox Integrado -->
+  <div id="sec-navegador">
+    <div class="ff-tabs-bar" id="ff-tabs-bar">
+      <button class="ff-new-tab" onclick="createNewTab('home', 'Inicio - Juegos')" title="Nueva pestaña">+</button>
+    </div>
+    <div class="ff-toolbar">
+      <button class="ff-nav-btn" onclick="reloadCurrentTab()" title="Recargar">↻</button>
+      <button class="ff-nav-btn" onclick="goHomeCurrentTab()" title="Catálogo de Juegos">🏠</button>
+      <div class="ff-url-box">
+        <input type="text" id="ff-url-input" placeholder="Busca o escribe una dirección web (ej. es.wikipedia.org)..." onkeydown="if(event.key==='Enter') navigateCurrentTab()">
+      </div>
+      <button class="ff-nav-btn" onclick="navigateCurrentTab()" style="background:#ff9f0a; color:#000; font-weight:600;">Ir</button>
+      <button class="ff-nav-btn" onclick="saveCurrentBookmark()" title="Guardar marcador">⭐</button>
+      <button class="ff-nav-btn" onclick="cerrarSesion()" style="color:#ff453a;" title="Bloquear">🔒</button>
+    </div>
+    <div class="ff-bookmarks" id="ff-bookmarks">
+      <button class="ff-bm" onclick="openTab('home', '50 Juegos Locales')">🎮 50 Juegos Locales</button>
+      <button class="ff-bm" onclick="openTab('https://es.wikipedia.org', 'Wikipedia')">📚 Wikipedia</button>
+      <button class="ff-bm" onclick="openTab('https://doodlebaseball.io', 'Google Doodles')">🕹️ Doodle Games</button>
+    </div>
+    <div class="ff-viewport" id="ff-viewport">
+      <div class="ff-home active" id="ff-home-view">
+        <h2 style="margin-top:0;">🎮 Catálogo de 50 Juegos Integrados (Sin bloqueos)</h2>
+        <p style="color:#cfcfd8; font-size:14px;">Todos estos juegos cargan directamente desde tu servidor en Render al instante.</p>
+        <div class="games-grid">
+          
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <form action="/createSession" method="POST" id="form-classroom" style="display:none;">
+    <input type="hidden" name="url" value="https://classroom.google.com">
+  </form>
+
+  <script>
+    const pantalla = document.getElementById('pantalla');
+    let reinicioPantalla = false;
+    let modoRegistro = false;
+    let usuarioActivo = null;
+
+    function toggleMenu() {
+      document.getElementById('sidebar').classList.toggle('abierto');
+    }
+
+    function ocultarTodo() {
+      ['calculadora', 'diccionario', 'dibujo', 'cuenta', 'navegador'].forEach(id => {
+        document.getElementById('sec-' + id).style.display = 'none';
+      });
+    }
+
+    function abrirSeccion(nombre) {
+      ocultarTodo();
+      document.getElementById('sidebar').classList.remove('abierto');
+      const el = document.getElementById('sec-' + nombre);
+      el.style.display = (nombre === 'navegador') ? 'flex' : 'block';
+      if (nombre === 'dibujo') iniciarCanvas();
+    }
+
+    function abrirClassroom() {
+      document.getElementById('form-classroom').submit();
+    }
+
+    function ajustarFuente() {
+      const len = pantalla.value.length;
+      pantalla.style.fontSize = len > 9 ? '38px' : (len > 6 ? '48px' : '64px');
+    }
+
+    function agregar(valor) {
+      if ((pantalla.value === '0' && valor !== '.') || reinicioPantalla) {
+        pantalla.value = valor;
+        reinicioPantalla = false;
+      } else {
+        pantalla.value += valor;
+      }
+      ajustarFuente();
+    }
+
+    function limpiar() {
+      pantalla.value = '0';
+      pantalla.style.fontSize = '64px';
+    }
+
+    function cambiarSigno() {
+      if (pantalla.value !== '0' && pantalla.value !== 'Error') {
+        pantalla.value = String(parseFloat(pantalla.value) * -1);
+        ajustarFuente();
+      }
+    }
+
+    function porcentaje() {
+      if (pantalla.value !== '0' && pantalla.value !== 'Error') {
+        pantalla.value = String(parseFloat(pantalla.value) / 100);
+        ajustarFuente();
+      }
+    }
+
+    function calcular() {
+      if (pantalla.value === '9182') {
+        limpiar();
+        comprobarSesionGuardada();
+        return;
+      }
+      try {
+        pantalla.value = String(eval(pantalla.value));
+        reinicioPantalla = true;
+        ajustarFuente();
+      } catch (e) {
+        pantalla.value = 'Error';
+        reinicioPantalla = true;
+      }
+    }
+
+    function obtenerCuentas() {
+      return JSON.parse(localStorage.getItem('mis_cuentas_calc') || '{}');
+    }
+
+    function guardarCuentas(cuentas) {
+      localStorage.setItem('mis_cuentas_calc', JSON.stringify(cuentas));
+    }
+
+    function comprobarSesionGuardada() {
+      ocultarTodo();
+      const sesion = localStorage.getItem('sesion_activa_calc');
+      if (sesion && obtenerCuentas()[sesion]) {
+        usuarioActivo = sesion;
+        activarPanelPrivado();
+      } else {
+        document.getElementById('sec-cuenta').style.display = 'block';
+      }
+    }
+
+    function alternarModo() {
+      modoRegistro = !modoRegistro;
+      document.getElementById('titulo-auth').innerText = modoRegistro ? 'Crear Cuenta Nueva' : 'Acceso Privado';
+      document.getElementById('btn-auth').innerText = modoRegistro ? 'Registrar y Guardar' : 'Entrar';
+      document.getElementById('btn-cambiar-modo').innerText = modoRegistro ? '¿Ya tienes cuenta? Inicia sesión' : '¿No tienes cuenta? Créala aquí';
+    }
+
+    function gestionarCuenta() {
+      const user = document.getElementById('usuario-input').value.trim();
+      const pass = document.getElementById('clave-input').value.trim();
+      if (!user || !pass) return alert('Rellena usuario y contraseña');
+      const cuentas = obtenerCuentas();
+
+      if (modoRegistro) {
+        if (cuentas[user]) return alert('Ese usuario ya existe');
+        cuentas[user] = { password: pass, favoritos: [] };
+        guardarCuentas(cuentas);
+      } else {
+        if (!cuentas[user] || cuentas[user].password !== pass) return alert('Datos incorrectos');
+      }
+      usuarioActivo = user;
+      localStorage.setItem('sesion_activa_calc', user);
+      activarPanelPrivado();
+    }
+
+    function activarPanelPrivado() {
+      document.getElementById('menu-privado').style.display = 'block';
+      renderUserBookmarks();
+      if (tabs.length === 0) createNewTab('home', '50 Juegos Locales');
+      abrirSeccion('navegador');
+    }
+
+    function cerrarSesion() {
+      localStorage.removeItem('sesion_activa_calc');
+      usuarioActivo = null;
+      document.getElementById('menu-privado').style.display = 'none';
+      abrirSeccion('calculadora');
+    }
+
+    /* --- Lógica Navegador Estilo Firefox --- */
+    let tabs = [];
+    let activeTabId = null;
+    let tabCounter = 0;
+
+    function toProxyUrl(rawUrl) {
+      if (rawUrl === 'home' || rawUrl.startsWith('/games/')) return rawUrl;
+      let clean = rawUrl.trim();
+      if (!clean.startsWith('http://') && !clean.startsWith('https://')) {
+        clean = 'https://' + clean;
+      }
+      try {
+        const u = new URL(clean);
+        const encodedOrigin = btoa(u.origin);
+        return '/fetch/' + encodedOrigin + u.pathname + u.search;
+      } catch (e) {
+        return '/fetch/' + btoa('https://duckduckgo.com') + '/?q=' + encodeURIComponent(rawUrl);
+      }
+    }
+
+    function createNewTab(url, title) {
+      tabCounter++;
+      const id = 'tab-' + tabCounter;
+      const tabObj = { id, url, title: title || url };
+      tabs.push(tabObj);
+
+      const tabsBar = document.getElementById('ff-tabs-bar');
+      const newBtn = tabsBar.querySelector('.ff-new-tab');
+      const tabEl = document.createElement('div');
+      tabEl.className = 'ff-tab';
+      tabEl.id = 'btn-' + id;
+      tabEl.innerHTML = `<span class="ff-tab-title" onclick="switchTab('${id}')">${tabObj.title}</span><button class="ff-close-tab" onclick="closeTab('${id}')">×</button>`;
+      tabsBar.insertBefore(tabEl, newBtn);
+
+      if (url !== 'home') {
+        const iframe = document.createElement('iframe');
+        iframe.className = 'ff-frame';
+        iframe.id = 'frame-' + id;
+        iframe.src = toProxyUrl(url);
+        document.getElementById('ff-viewport').appendChild(iframe);
+      }
+
+      switchTab(id);
+    }
+
+    function openTab(url, title) {
+      const current = tabs.find(t => t.id === activeTabId);
+      if (current && current.url === 'home') {
+        current.url = url;
+        current.title = title || url;
+        document.querySelector(`#btn-${current.id} .ff-tab-title`).innerText = current.title;
+        let iframe = document.getElementById('frame-' + current.id);
+        if (!iframe) {
+          iframe = document.createElement('iframe');
+          iframe.className = 'ff-frame';
+          iframe.id = 'frame-' + current.id;
+          document.getElementById('ff-viewport').appendChild(iframe);
+        }
+        iframe.src = toProxyUrl(url);
+        switchTab(current.id);
+      } else {
+        createNewTab(url, title);
+      }
+    }
+
+    function switchTab(id) {
+      activeTabId = id;
+      const tabObj = tabs.find(t => t.id === id);
+      if (!tabObj) return;
+
+      document.querySelectorAll('.ff-tab').forEach(el => el.classList.remove('active'));
+      document.getElementById('btn-' + id).classList.add('active');
+
+      document.querySelectorAll('.ff-frame').forEach(el => el.classList.remove('active'));
+      const homeView = document.getElementById('ff-home-view');
+
+      if (tabObj.url === 'home') {
+        homeView.classList.add('active');
+        document.getElementById('ff-url-input').value = '';
+      } else {
+        homeView.classList.remove('active');
+        const frame = document.getElementById('frame-' + id);
+        if (frame) frame.classList.add('active');
+        document.getElementById('ff-url-input').value = tabObj.url;
+      }
+    }
+
+    function closeTab(id) {
+      const idx = tabs.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      tabs.splice(idx, 1);
+      document.getElementById('btn-' + id).remove();
+      const frame = document.getElementById('frame-' + id);
+      if (frame) frame.remove();
+
+      if (tabs.length === 0) {
+        createNewTab('home', '50 Juegos Locales');
+      } else if (activeTabId === id) {
+        switchTab(tabs[Math.max(0, idx - 1)].id);
+      }
+    }
+
+    function navigateCurrentTab() {
+      const val = document.getElementById('ff-url-input').value.trim();
+      if (!val) return;
+      openTab(val, val);
+    }
+
+    function reloadCurrentTab() {
+      const frame = document.getElementById('frame-' + activeTabId);
+      if (frame) frame.src = frame.src;
+    }
+
+    function goHomeCurrentTab() {
+      const current = tabs.find(t => t.id === activeTabId);
+      if (!current) return;
+      current.url = 'home';
+      current.title = '50 Juegos Locales';
+      document.querySelector(`#btn-${current.id} .ff-tab-title`).innerText = current.title;
+      const frame = document.getElementById('frame-' + current.id);
+      if (frame) frame.remove();
+      switchTab(current.id);
+    }
+
+    function saveCurrentBookmark() {
+      const val = document.getElementById('ff-url-input').value.trim();
+      if (!val || !usuarioActivo) return alert('Escribe o abre una URL primero');
+      const cuentas = obtenerCuentas();
+      if (!cuentas[usuarioActivo].favoritos.includes(val)) {
+        cuentas[usuarioActivo].favoritos.push(val);
+        guardarCuentas(cuentas);
+        renderUserBookmarks();
+      }
+    }
+
+    function renderUserBookmarks() {
+      const bar = document.getElementById('ff-bookmarks');
+      bar.innerHTML = `
+        <button class="ff-bm" onclick="openTab('home', '50 Juegos Locales')">🎮 50 Juegos Locales</button>
+        <button class="ff-bm" onclick="openTab('https://es.wikipedia.org', 'Wikipedia')">📚 Wikipedia</button>
+        <button class="ff-bm" onclick="openTab('https://doodlebaseball.io', 'Google Doodles')">🕹️ Doodle Games</button>
+      `;
+      if (!usuarioActivo) return;
+      const favs = obtenerCuentas()[usuarioActivo].favoritos || [];
+      favs.forEach(url => {
+        const btn = document.createElement('button');
+        btn.className = 'ff-bm';
+        btn.innerText = '⭐ ' + url;
+        btn.onclick = () => openTab(url, url);
+        bar.appendChild(btn);
+      });
+    }
+
+    /* --- Diccionario --- */
+    async function buscarPalabra() {
+      const palabra = document.getElementById('palabra-input').value.trim();
+      const idioma = document.getElementById('idioma-dic').value;
+      if (!palabra) return;
+      const pagina = document.getElementById('libro-pagina');
+      const titulo = document.getElementById('dic-titulo');
+      const texto = document.getElementById('dic-texto');
+      pagina.classList.add('libro-girando');
+      try {
+        const url = `https://${idioma}.wiktionary.org/api/rest_v1/page/summary/${encodeURIComponent(palabra.toLowerCase())}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        setTimeout(() => {
+          pagina.classList.remove('libro-girando');
+          titulo.innerText = data.extract ? data.title : palabra;
+          texto.innerText = data.extract || 'No se encontró definición en este idioma.';
+        }, 300);
+      } catch (e) {
+        pagina.classList.remove('libro-girando');
+        titulo.innerText = 'Error';
+        texto.innerText = 'No se pudo consultar el diccionario.';
+      }
+    }
+
+    /* --- Pizarra --- */
+    let dibujando = false, canvasIniciado = false;
+    function iniciarCanvas() {
+      if (canvasIniciado) return;
+      const canvas = document.getElementById('pizarra');
+      const ctx = canvas.getContext('2d');
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      canvasIniciado = true;
+      function pos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: cx - rect.left, y: cy - rect.top };
+      }
+      function empezar(e) { dibujando = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+      function mover(e) {
+        if (!dibujando) return;
+        e.preventDefault();
+        const p = pos(e);
+        ctx.lineWidth = document.getElementById('grosor-pincel').value;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = document.getElementById('color-pincel').value;
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
+      function terminar() { dibujando = false; }
+      canvas.addEventListener('mousedown', empezar);
+      canvas.addEventListener('mousemove', mover);
+      window.addEventListener('mouseup', terminar);
+      canvas.addEventListener('touchstart', empezar);
+      canvas.addEventListener('touchmove', mover);
+      window.addEventListener('touchend', terminar);
+    }
+    function borrarPizarra() {
+      const canvas = document.getElementById('pizarra');
+      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    }
+  </script>
+</body>
+</html>
