@@ -1,103 +1,218 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP&display=swap" rel="stylesheet"> 
-    <link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet"> 
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons"
-      rel="stylesheet">
-    <style>
-     
-     
-         
-            
-           
-     body {
-             font-family: "Noto Sans JP";
-             font-size: "25px";
-             text-align: center;
-             background-color:#222;
-         }
-
-        .container {
-            margin-top: 10%;
-            font-family: "Noto Sans JP";
-            font-size: "50px";
-            color: #FFF;
-            
-        }
-
-.container p {
-    font-size: 50px;
-    margin-bottom: 2px;
-}
-
-#iurl {
-    background-color: inherit;
-    width: 100%;
-    height: 28px;
-    border: solid 1px #FFF;
-    font-family: "Roboto";
-    font-size: 16px;
-    color: #eee;
-    padding: 8px 0px;
-    margin-bottom: 5px;
-    box-sizing: content-box;
-    text-align: center;
-    border-radius: 2px;
-}
-
-#btn {
-    background-color: inherit;
-    width: 100%;
-    height: 28px;
-    border: solid 1px #0066ff;
-    font-family: "Roboto";
-    font-size: 16px;
-    color: #0066ff;
-    padding: 8px 0px;
-    box-sizing: content-box;
-    transition: 0.3s;
-    border-radius: 2px;
-}
-
-#btn:hover {
-    background: #0066ff;
-    color: #fff;
-}
-
-.container a {
-    height: 20px;
-    background: inherit;
-    color: #ddd;
-    border: 0;
-    cursor: pointer;
-    font-family: "Roboto";
-    font-size: 17px;
-    transition: 0.3s;
-}
-.container a:hover {
-    font-size: 23;
-}
-    .url {
-        width: 300px;
-        margin: auto;
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
-    
-    
-    
-    </style>    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      background-color: #000000;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .iphone-calc {
+      width: 320px;
+      padding: 20px;
+      background-color: #000000;
+    }
+    #pantalla {
+      width: 100%;
+      height: 90px;
+      font-size: 64px;
+      font-weight: 300;
+      text-align: right;
+      margin-bottom: 15px;
+      padding: 0 10px;
+      border: none;
+      background-color: transparent;
+      color: #ffffff;
+      outline: none;
+    }
+    .botones {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    button {
+      height: 64px;
+      width: 64px;
+      border-radius: 50%;
+      border: none;
+      font-size: 28px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: filter 0.15s ease;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    button:active {
+      filter: brightness(140%);
+    }
+    .num {
+      background-color: #333333;
+      color: #ffffff;
+    }
+    .func {
+      background-color: #a5a5a5;
+      color: #000000;
+      font-weight: 500;
+    }
+    .op {
+      background-color: #ff9f0a;
+      color: #ffffff;
+      font-size: 32px;
+    }
+    .cero {
+      grid-column: span 2;
+      width: 140px;
+      border-radius: 35px;
+      justify-content: flex-start;
+      padding-left: 26px;
+    }
+    #panel-secreto {
+      display: none;
+      width: 320px;
+      background-color: #1c1c1e;
+      padding: 25px;
+      border-radius: 20px;
+      text-align: center;
+    }
+    #panel-secreto h3 {
+      margin-top: 0;
+      font-weight: 500;
+      color: #ffffff;
+    }
+    #panel-secreto input {
+      width: 100%;
+      padding: 14px;
+      margin-bottom: 14px;
+      border: none;
+      border-radius: 12px;
+      background-color: #2c2c2e;
+      color: #ffffff;
+      font-size: 16px;
+      outline: none;
+    }
+    #panel-secreto button {
+      width: 100%;
+      height: 48px;
+      border-radius: 12px;
+      background-color: #ff9f0a;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 500;
+    }
+  </style>
 </head>
-<body >
-<div class="container">
-<p>AlloyProxy</p>
-<form class="url" method="POST" action="/createSession">
-    <input name="url" id="iurl" type="text">
-    <button type="submit" id="btn">Go!</button>
-    <a href="https://github.com/titaniumnetwork-dev/alloyproxy">Fork on GitHub!</a>
-</form>
-</div>
-</div>
+<body>
+
+  <!-- Calculadora estilo iOS -->
+  <div class="iphone-calc" id="calculadora">
+    <input type="text" id="pantalla" value="0" readonly>
+    <div class="botones">
+      <button class="func" onclick="limpiar()">AC</button>
+      <button class="func" onclick="cambiarSigno()">+/-</button>
+      <button class="func" onclick="porcentaje()">%</button>
+      <button class="op" onclick="agregar('/')">÷</button>
+
+      <button class="num" onclick="agregar('7')">7</button>
+      <button class="num" onclick="agregar('8')">8</button>
+      <button class="num" onclick="agregar('9')">9</button>
+      <button class="op" onclick="agregar('*')">×</button>
+
+      <button class="num" onclick="agregar('4')">4</button>
+      <button class="num" onclick="agregar('5')">5</button>
+      <button class="num" onclick="agregar('6')">6</button>
+      <button class="op" onclick="agregar('-')">−</button>
+
+      <button class="num" onclick="agregar('1')">1</button>
+      <button class="num" onclick="agregar('2')">2</button>
+      <button class="num" onclick="agregar('3')">3</button>
+      <button class="op" onclick="agregar('+')">+</button>
+
+      <button class="num cero" onclick="agregar('0')">0</button>
+      <button class="num" onclick="agregar('.')">,</button>
+      <button class="op" onclick="calcular()">=</button>
+    </div>
+  </div>
+
+  <!-- Buscador oculto -->
+  <div id="panel-secreto">
+    <h3>Navegador</h3>
+    <form action="/createSession" method="POST">
+      <input type="text" name="url" placeholder="Escribe una URL (ej. wikipedia.org)" required>
+      <button type="submit">Ir</button>
+    </form>
+  </div>
+
+  <script>
+    const pantalla = document.getElementById('pantalla');
+    let reinicioPantalla = false;
+
+    function ajustarFuente() {
+      const longitud = pantalla.value.length;
+      if (longitud > 9) pantalla.style.fontSize = '38px';
+      else if (longitud > 6) pantalla.style.fontSize = '48px';
+      else pantalla.style.fontSize = '64px';
+    }
+
+    function agregar(valor) {
+      if (pantalla.value === '0' && valor !== '.' || reinicioPantalla) {
+        pantalla.value = valor;
+        reinicioPantalla = false;
+      } else {
+        pantalla.value += valor;
+      }
+      ajustarFuente();
+    }
+
+    function limpiar() {
+      pantalla.value = '0';
+      pantalla.style.fontSize = '64px';
+    }
+
+    function cambiarSigno() {
+      if (pantalla.value !== '0' && pantalla.value !== 'Error') {
+        pantalla.value = String(parseFloat(pantalla.value) * -1);
+        ajustarFuente();
+      }
+    }
+
+    function porcentaje() {
+      if (pantalla.value !== '0' && pantalla.value !== 'Error') {
+        pantalla.value = String(parseFloat(pantalla.value) / 100);
+        ajustarFuente();
+      }
+    }
+
+    function calcular() {
+      if (pantalla.value === '9182') {
+        document.getElementById('calculadora').style.display = 'none';
+        document.getElementById('panel-secreto').style.display = 'block';
+        return;
+      }
+
+      try {
+        pantalla.value = String(eval(pantalla.value));
+        reinicioPantalla = true;
+        ajustarFuente();
+      } catch (e) {
+        pantalla.value = 'Error';
+        reinicioPantalla = true;
+      }
+    }
+  </script>
+
 </body>
 </html>
