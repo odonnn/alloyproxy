@@ -18,21 +18,17 @@ var config = JSON.parse(fs.readFileSync('config.json', 'utf-8')),
     rejectUnauthorized: false,
     keepAlive: true,
   }),
-  ssl = { key: fs.readFileSync('ssl/default.key', 'utf8'), cert: fs.readFileSync('ssl/default.crt', 'utf8') },
   server,
-  port = process.env.PORT || config.port,
+  port = process.env.PORT || config.port || 10000,
   ready = (() => {
-    var a = 'http://', b = config.listenip;
-    if (config.ssl) a = 'https://';
-    if (b == '0.0.0.0' || b == '127.0.0.1') b = 'localhost';
-    console.log('AlloyProxy is now running at', a + b + ':' + port);
+    console.log('Servidor iniciado en http://0.0.0:' + port);
   });
 
 http.globalAgent.maxSockets = Infinity;
 https.globalAgent.maxSockets = Infinity;
 
-if (config.ssl) server = https.createServer(ssl, app).listen(port, config.listenip, ready);
-else server = http.createServer(app).listen(port, config.listenip, ready);
+server = http.createServer(app).listen(port, '0.0.0.0', ready);
+
 
 app.use(cookieParser());
 app.use(session({
